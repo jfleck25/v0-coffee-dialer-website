@@ -11,6 +11,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Timer, Play, Pause, RotateCcw, Flag } from "lucide-react"
+import { useEspressoTarget } from "@/lib/espresso-context"
 
 interface Lap {
   label: string
@@ -37,12 +38,17 @@ const presetLabels = [
 ]
 
 export function ShotTimer() {
+  const { targetTime } = useEspressoTarget()
   const [elapsed, setElapsed] = useState(0)
   const [running, setRunning] = useState(false)
   const [laps, setLaps] = useState<Lap[]>([])
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const startTimeRef = useRef<number>(0)
   const elapsedRef = useRef<number>(0)
+
+  const sweetSpotLow = (targetTime - 2.5) * 1000
+  const sweetSpotHigh = (targetTime + 2.5) * 1000
+  const totalRingTime = (targetTime + 17) * 1000
 
   const start = useCallback(() => {
     startTimeRef.current = Date.now() - elapsedRef.current
@@ -88,11 +94,13 @@ export function ShotTimer() {
   }, [])
 
   const time = formatTime(elapsed)
+  const progressPercent = Math.min(100, (elapsed / totalRingTime) * 100)
 
-  const progressPercent = Math.min(100, (elapsed / 45000) * 100)
+  const sweetLowAngle = (sweetSpotLow / totalRingTime) * 360
+  const sweetHighAngle = (sweetSpotHigh / totalRingTime) * 360
 
   return (
-    <section id="timer" className="bg-background py-16 md:py-24">
+    <section id="timer" className="scroll-mt-20 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-12 text-center">
           <Badge
@@ -117,7 +125,7 @@ export function ShotTimer() {
                 Espresso Timer
               </CardTitle>
               <CardDescription>
-                Target: 25-30 seconds for a standard shot
+                Target: {(targetTime - 2.5).toFixed(0)}-{(targetTime + 2.5).toFixed(0)} seconds (based on your dial-in)
               </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col items-center gap-6">
@@ -136,6 +144,19 @@ export function ShotTimer() {
                     stroke="var(--muted)"
                     strokeWidth="6"
                   />
+                  {/* Sweet spot arc */}
+                  <circle
+                    cx="112"
+                    cy="112"
+                    r="100"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="6"
+                    strokeOpacity="0.25"
+                    strokeDasharray={`${2 * Math.PI * 100}`}
+                    strokeDashoffset={`${2 * Math.PI * 100 * (1 - (sweetHighAngle - sweetLowAngle) / 360)}`}
+                    transform={`rotate(${sweetLowAngle} 112 112)`}
+                  />
                   <circle
                     cx="112"
                     cy="112"
@@ -148,7 +169,7 @@ export function ShotTimer() {
                     strokeDashoffset={`${2 * Math.PI * 100 * (1 - progressPercent / 100)}`}
                     className="transition-all duration-100"
                   />
-                  {/* 25s mark */}
+                  {/* Sweet spot start mark */}
                   <line
                     x1="112"
                     y1="12"
@@ -156,9 +177,9 @@ export function ShotTimer() {
                     y2="20"
                     stroke="var(--accent)"
                     strokeWidth="2"
-                    transform={`rotate(${(25 / 45) * 360} 112 112)`}
+                    transform={`rotate(${sweetLowAngle} 112 112)`}
                   />
-                  {/* 30s mark */}
+                  {/* Sweet spot end mark */}
                   <line
                     x1="112"
                     y1="12"
@@ -166,7 +187,7 @@ export function ShotTimer() {
                     y2="20"
                     stroke="var(--accent)"
                     strokeWidth="2"
-                    transform={`rotate(${(30 / 45) * 360} 112 112)`}
+                    transform={`rotate(${sweetHighAngle} 112 112)`}
                   />
                 </svg>
                 <div className="z-10 flex flex-col items-center">
@@ -181,16 +202,16 @@ export function ShotTimer() {
                   {elapsed > 0 && (
                     <span
                       className={`mt-1 text-sm font-medium ${
-                        elapsed >= 25000 && elapsed <= 30000
+                        elapsed >= sweetSpotLow && elapsed <= sweetSpotHigh
                           ? "text-accent"
-                          : elapsed > 30000
+                          : elapsed > sweetSpotHigh
                             ? "text-destructive"
                             : "text-muted-foreground"
                       }`}
                     >
-                      {elapsed < 25000
+                      {elapsed < sweetSpotLow
                         ? "Keep going..."
-                        : elapsed <= 30000
+                        : elapsed <= sweetSpotHigh
                           ? "Sweet spot!"
                           : "Running long"}
                     </span>

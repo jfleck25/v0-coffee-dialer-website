@@ -6,20 +6,23 @@ import { ShotTimer } from "@/components/shot-timer"
 import { GrindGuide } from "@/components/grind-guide"
 import { BrewGuides } from "@/components/brew-guides"
 import { SiteFooter } from "@/components/site-footer"
+import { EspressoProvider } from "@/lib/espresso-context"
 
 export default function HomePage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <SiteHeader />
-      <main className="flex-1">
-        <HeroSection />
-        <EspressoDialIn />
-        <BrewCalculator />
-        <ShotTimer />
-        <GrindGuide />
-        <BrewGuides />
-      </main>
-      <SiteFooter />
-    </div>
+    <EspressoProvider>
+      <div className="flex min-h-screen flex-col">
+        <SiteHeader />
+        <main className="flex-1">
+          <HeroSection />
+          <EspressoDialIn />
+          <BrewCalculator />
+          <ShotTimer />
+          <GrindGuide />
+          <BrewGuides />
+        </main>
+        <SiteFooter />
+      </div>
+    </EspressoProvider>
   )
 }

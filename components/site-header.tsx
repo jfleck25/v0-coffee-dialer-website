@@ -5,11 +5,16 @@ import { Coffee, Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
+function smoothScroll(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+  e.preventDefault()
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+}
+
 const navItems = [
-  { label: "Dial In", href: "#dial-in" },
-  { label: "Calculator", href: "#calculator" },
-  { label: "Timer", href: "#timer" },
-  { label: "Brew Guide", href: "#brew-guide" },
+  { label: "Dial In", id: "dial-in" },
+  { label: "Calculator", id: "calculator" },
+  { label: "Timer", id: "timer" },
+  { label: "Brew Guide", id: "brew-guide" },
 ]
 
 export function SiteHeader() {
@@ -30,20 +35,15 @@ export function SiteHeader() {
         <nav className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => (
             <a
-              key={item.href}
-              href={item.href}
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => smoothScroll(e, item.id)}
               className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {item.label}
             </a>
           ))}
         </nav>
-
-        <div className="hidden md:flex">
-          <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
-            Get Started
-          </Button>
-        </div>
 
         <Button
           variant="ghost"
@@ -65,17 +65,17 @@ export function SiteHeader() {
         <nav className="flex flex-col gap-1 p-4">
           {navItems.map((item) => (
             <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
+              key={item.id}
+              href={`#${item.id}`}
+              onClick={(e) => {
+                smoothScroll(e, item.id)
+                setMobileOpen(false)
+              }}
               className="rounded-md px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               {item.label}
             </a>
           ))}
-          <Button size="sm" className="mt-2 bg-primary text-primary-foreground hover:bg-primary/90">
-            Get Started
-          </Button>
         </nav>
       </div>
     </header>

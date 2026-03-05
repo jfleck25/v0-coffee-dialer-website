@@ -1,8 +1,13 @@
 "use client"
 
-import { Coffee, ArrowDown } from "lucide-react"
+import { ArrowDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Coffee } from "lucide-react"
+
+function smoothScroll(id: string) {
+  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
+}
 
 export function HeroSection() {
   return (
@@ -29,27 +34,27 @@ export function HeroSection() {
           <Button
             size="lg"
             className="bg-primary px-8 text-primary-foreground hover:bg-primary/90"
-            asChild
+            onClick={() => smoothScroll("dial-in")}
           >
-            <a href="#dial-in">Start Dialing In</a>
+            Start Dialing In
           </Button>
           <Button
             variant="outline"
             size="lg"
             className="border-border text-foreground hover:bg-secondary"
-            asChild
+            onClick={() => smoothScroll("brew-guide")}
           >
-            <a href="#brew-guide">Browse Brew Guides</a>
+            Browse Brew Guides
           </Button>
         </div>
 
-        <a
-          href="#dial-in"
+        <button
+          onClick={() => smoothScroll("dial-in")}
           className="mt-8 flex flex-col items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
           <span>Scroll to explore</span>
           <ArrowDown className="size-4 animate-bounce" />
-        </a>
+        </button>
       </div>
     </section>
   )

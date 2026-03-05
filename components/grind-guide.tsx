@@ -99,8 +99,7 @@ export function GrindGuide() {
             <Card
               key={level.name}
               className={cn(
-                "group border-border bg-card transition-all hover:shadow-md",
-                i === 1 && "ring-2 ring-primary/30"
+                "group border-border bg-card transition-all hover:shadow-md"
               )}
             >
               <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6">
@@ -109,11 +108,6 @@ export function GrindGuide() {
                     <CardTitle className="text-base text-card-foreground">
                       {level.name}
                     </CardTitle>
-                    {i === 1 && (
-                      <Badge className="bg-primary text-primary-foreground">
-                        Espresso
-                      </Badge>
-                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {level.size} &mdash; {level.description}

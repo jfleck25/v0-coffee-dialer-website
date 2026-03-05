@@ -19,11 +19,36 @@ import {
 } from "@/components/ui/select"
 import { Calculator, Droplets } from "lucide-react"
 
+function getStandardPct(value: number, min: number, max: number) {
+  return ((value - min) / (max - min)) * 100
+}
+
+function StandardMarker({
+  pct,
+  label,
+}: {
+  pct: number
+  label: string
+}) {
+  return (
+    <div
+      className="pointer-events-none absolute -bottom-1 flex flex-col items-center"
+      style={{ left: `${pct}%`, transform: "translateX(-50%)" }}
+    >
+      <div className="h-2.5 w-px bg-foreground/30" />
+      <span className="mt-0.5 whitespace-nowrap text-[9px] font-medium text-foreground/40">
+        {label}
+      </span>
+    </div>
+  )
+}
+
 interface BrewMethod {
   name: string
   defaultRatio: number
   ratioRange: [number, number]
   waterRange: [number, number]
+  defaultWater: number
   description: string
 }
 
@@ -33,6 +58,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 2,
     ratioRange: [1, 4],
     waterRange: [25, 60],
+    defaultWater: 36,
     description: "Concentrated, rich, and full-bodied",
   },
   pourover: {
@@ -40,6 +66,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 16,
     ratioRange: [12, 20],
     waterRange: [200, 500],
+    defaultWater: 350,
     description: "Clean, bright, and nuanced",
   },
   frenchpress: {
@@ -47,6 +74,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 15,
     ratioRange: [12, 18],
     waterRange: [200, 800],
+    defaultWater: 500,
     description: "Full-bodied, rich, and textured",
   },
   aeropress: {
@@ -54,6 +82,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 12,
     ratioRange: [6, 18],
     waterRange: [100, 280],
+    defaultWater: 200,
     description: "Versatile, smooth, and forgiving",
   },
   coldbrew: {
@@ -61,6 +90,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 8,
     ratioRange: [5, 12],
     waterRange: [300, 1000],
+    defaultWater: 700,
     description: "Smooth, sweet, and low acidity",
   },
   moka: {
@@ -68,6 +98,7 @@ const brewMethods: Record<string, BrewMethod> = {
     defaultRatio: 7,
     ratioRange: [5, 10],
     waterRange: [100, 300],
+    defaultWater: 200,
     description: "Strong, bold, and stovetop classic",
   },
 }
@@ -75,8 +106,7 @@ const brewMethods: Record<string, BrewMethod> = {
 export function BrewCalculator() {
   const [method, setMethod] = useState("espresso")
   const [waterAmount, setWaterAmount] = useState(
-    brewMethods.espresso.waterRange[0] +
-      (brewMethods.espresso.waterRange[1] - brewMethods.espresso.waterRange[0]) / 2
+    brewMethods.espresso.defaultWater
   )
   const [ratio, setRatio] = useState(brewMethods.espresso.defaultRatio)
 
@@ -90,13 +120,11 @@ export function BrewCalculator() {
     const m = brewMethods[newMethod]
     setMethod(newMethod)
     setRatio(m.defaultRatio)
-    setWaterAmount(
-      m.waterRange[0] + (m.waterRange[1] - m.waterRange[0]) / 2
-    )
+    setWaterAmount(m.defaultWater)
   }
 
   return (
-    <section id="calculator" className="bg-secondary/50 py-16 md:py-24">
+    <section id="calculator" className="scroll-mt-20 bg-secondary/50 py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-12 text-center">
           <Badge
@@ -149,14 +177,20 @@ export function BrewCalculator() {
                     {method === "espresso" ? "g" : "ml"}
                   </span>
                 </div>
-                <Slider
-                  min={current.waterRange[0]}
-                  max={current.waterRange[1]}
-                  step={method === "espresso" ? 1 : 5}
-                  value={[waterAmount]}
-                  onValueChange={([v]) => setWaterAmount(v)}
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={current.waterRange[0]}
+                    max={current.waterRange[1]}
+                    step={method === "espresso" ? 1 : 5}
+                    value={[waterAmount]}
+                    onValueChange={([v]) => setWaterAmount(v)}
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(current.defaultWater, current.waterRange[0], current.waterRange[1])}
+                    label={`std ${current.defaultWater}${method === "espresso" ? "g" : "ml"}`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>
                     {current.waterRange[0]}
                     {method === "espresso" ? "g" : "ml"}
@@ -178,14 +212,20 @@ export function BrewCalculator() {
                     1:{ratio}
                   </span>
                 </div>
-                <Slider
-                  min={current.ratioRange[0]}
-                  max={current.ratioRange[1]}
-                  step={0.5}
-                  value={[ratio]}
-                  onValueChange={([v]) => setRatio(v)}
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={current.ratioRange[0]}
+                    max={current.ratioRange[1]}
+                    step={0.5}
+                    value={[ratio]}
+                    onValueChange={([v]) => setRatio(v)}
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(current.defaultRatio, current.ratioRange[0], current.ratioRange[1])}
+                    label={`std 1:${current.defaultRatio}`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>1:{current.ratioRange[0]} (stronger)</span>
                   <span>1:{current.ratioRange[1]} (lighter)</span>
                 </div>

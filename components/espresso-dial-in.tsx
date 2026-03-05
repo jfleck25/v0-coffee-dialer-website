@@ -25,6 +25,7 @@ import {
   RotateCcw,
   Crosshair,
 } from "lucide-react"
+import { useEspressoTarget } from "@/lib/espresso-context"
 
 type TasteProfile = "sour" | "balanced" | "bitter"
 type BodyFeel = "thin" | "medium" | "thick"
@@ -47,6 +48,10 @@ const defaults: ShotParams = {
 
 function getRatio(dose: number, yieldG: number) {
   return (yieldG / dose).toFixed(1)
+}
+
+function getStandardPct(value: number, min: number, max: number) {
+  return ((value - min) / (max - min)) * 100
 }
 
 function getDiagnosis(taste: TasteProfile, body: BodyFeel, time: number) {
@@ -85,11 +90,32 @@ function getScoreColor(taste: TasteProfile) {
   return "bg-secondary text-secondary-foreground"
 }
 
+function StandardMarker({
+  pct,
+  label,
+}: {
+  pct: number
+  label: string
+}) {
+  return (
+    <div
+      className="pointer-events-none absolute -bottom-1 flex flex-col items-center"
+      style={{ left: `${pct}%`, transform: "translateX(-50%)" }}
+    >
+      <div className="h-2.5 w-px bg-foreground/30" />
+      <span className="mt-0.5 whitespace-nowrap text-[9px] font-medium text-foreground/40">
+        {label}
+      </span>
+    </div>
+  )
+}
+
 export function EspressoDialIn() {
   const [params, setParams] = useState<ShotParams>(defaults)
   const [taste, setTaste] = useState<TasteProfile>("balanced")
   const [body, setBody] = useState<BodyFeel>("medium")
   const [showDiagnosis, setShowDiagnosis] = useState(false)
+  const { setTargetTime } = useEspressoTarget()
 
   const ratio = useMemo(
     () => getRatio(params.dose, params.yield),
@@ -106,10 +132,16 @@ export function EspressoDialIn() {
     setTaste("balanced")
     setBody("medium")
     setShowDiagnosis(false)
+    setTargetTime(defaults.time)
+  }
+
+  const handleTimeChange = (v: number) => {
+    setParams((p) => ({ ...p, time: v }))
+    setTargetTime(v)
   }
 
   return (
-    <section id="dial-in" className="bg-background py-16 md:py-24">
+    <section id="dial-in" className="scroll-mt-20 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-12 text-center">
           <Badge
@@ -139,7 +171,7 @@ export function EspressoDialIn() {
                 Enter your current espresso settings
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-6">
+            <CardContent className="flex flex-col gap-8">
               {/* Dose */}
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
@@ -150,16 +182,22 @@ export function EspressoDialIn() {
                     {params.dose.toFixed(1)}g
                   </span>
                 </div>
-                <Slider
-                  min={12}
-                  max={25}
-                  step={0.5}
-                  value={[params.dose]}
-                  onValueChange={([v]) =>
-                    setParams((p) => ({ ...p, dose: v }))
-                  }
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={12}
+                    max={25}
+                    step={0.5}
+                    value={[params.dose]}
+                    onValueChange={([v]) =>
+                      setParams((p) => ({ ...p, dose: v }))
+                    }
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(defaults.dose, 12, 25)}
+                    label={`std ${defaults.dose}g`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>12g</span>
                   <span>25g</span>
                 </div>
@@ -175,16 +213,22 @@ export function EspressoDialIn() {
                     {params.yield.toFixed(1)}g
                   </span>
                 </div>
-                <Slider
-                  min={20}
-                  max={60}
-                  step={0.5}
-                  value={[params.yield]}
-                  onValueChange={([v]) =>
-                    setParams((p) => ({ ...p, yield: v }))
-                  }
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={20}
+                    max={60}
+                    step={0.5}
+                    value={[params.yield]}
+                    onValueChange={([v]) =>
+                      setParams((p) => ({ ...p, yield: v }))
+                    }
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(defaults.yield, 20, 60)}
+                    label={`std ${defaults.yield}g`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>20g</span>
                   <span>60g</span>
                 </div>
@@ -200,16 +244,20 @@ export function EspressoDialIn() {
                     {params.time}s
                   </span>
                 </div>
-                <Slider
-                  min={15}
-                  max={50}
-                  step={1}
-                  value={[params.time]}
-                  onValueChange={([v]) =>
-                    setParams((p) => ({ ...p, time: v }))
-                  }
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={15}
+                    max={50}
+                    step={1}
+                    value={[params.time]}
+                    onValueChange={([v]) => handleTimeChange(v)}
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(defaults.time, 15, 50)}
+                    label={`std ${defaults.time}s`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>15s</span>
                   <span>50s</span>
                 </div>
@@ -225,16 +273,22 @@ export function EspressoDialIn() {
                     {params.grindSetting}
                   </span>
                 </div>
-                <Slider
-                  min={1}
-                  max={40}
-                  step={1}
-                  value={[params.grindSetting]}
-                  onValueChange={([v]) =>
-                    setParams((p) => ({ ...p, grindSetting: v }))
-                  }
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={1}
+                    max={40}
+                    step={1}
+                    value={[params.grindSetting]}
+                    onValueChange={([v]) =>
+                      setParams((p) => ({ ...p, grindSetting: v }))
+                    }
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(defaults.grindSetting, 1, 40)}
+                    label={`std ${defaults.grindSetting}`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>1 (fine)</span>
                   <span>40 (coarse)</span>
                 </div>
@@ -250,16 +304,22 @@ export function EspressoDialIn() {
                     {params.temperature}&deg;C
                   </span>
                 </div>
-                <Slider
-                  min={85}
-                  max={100}
-                  step={0.5}
-                  value={[params.temperature]}
-                  onValueChange={([v]) =>
-                    setParams((p) => ({ ...p, temperature: v }))
-                  }
-                />
-                <div className="flex justify-between text-xs text-muted-foreground">
+                <div className="relative pb-5">
+                  <Slider
+                    min={85}
+                    max={100}
+                    step={0.5}
+                    value={[params.temperature]}
+                    onValueChange={([v]) =>
+                      setParams((p) => ({ ...p, temperature: v }))
+                    }
+                  />
+                  <StandardMarker
+                    pct={getStandardPct(defaults.temperature, 85, 100)}
+                    label={`std ${defaults.temperature}\u00b0C`}
+                  />
+                </div>
+                <div className="-mt-2 flex justify-between text-xs text-muted-foreground">
                   <span>85&deg;C</span>
                   <span>100&deg;C</span>
                 </div>

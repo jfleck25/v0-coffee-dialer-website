@@ -344,7 +344,7 @@ export function BrewGuides() {
   const activeRecipe = recipes.find((r) => r.id === selectedRecipe)
 
   return (
-    <section id="brew-guide" className="bg-background py-16 md:py-24">
+    <section id="brew-guide" className="scroll-mt-20 bg-background py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-12 text-center">
           <Badge
